@@ -41,6 +41,21 @@ kbd{font:inherit;font-weight:600;font-size:15px;background:rgba(255,255,255,.12)
 .log b{color:var(--sun);font-weight:600}
 .qr{background:#fff;border-radius:12px;padding:8px;width:150px;height:150px}
 .note{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:14px 18px;max-width:68ch}
+.sheet{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:18px 20px;display:grid;gap:10px}
+.sheet img{width:100%;height:auto;display:block}
+.sheet h3{margin:0}
+.sheet p{margin:0;color:var(--dim);font-size:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px;font-size:15px;color:var(--dim);margin:0;padding:0;list-style:none}
+.legend b{color:var(--ink);font-weight:600}
+.shot{margin:0}
+.shot img{width:100%;height:auto;display:block;border-radius:12px;border:1px solid var(--edge)}
+.shot figcaption{padding-top:8px;font-size:16px;color:var(--dim)}
+.shot figcaption b{color:var(--ink)}
+.loop{width:100%;height:auto;max-width:900px}
+.nums{border-collapse:collapse;font-size:16px;font-variant-numeric:tabular-nums}
+.nums td{padding:5px 18px 5px 0;border-bottom:1px solid var(--edge)}
+.nums td:first-child{color:var(--dim)}
 footer{color:var(--dim);font-size:15px}
 </style>
 </head>
@@ -111,6 +126,55 @@ footer{color:var(--dim);font-size:15px}
     </div>
   </section>
 
+  <section id="assets">
+    <h2>The assets</h2>
+    <p>Every picture in the game is drawn by code at the moment it appears; there are no image files. The sheets below are rendered by the game's own drawing functions, outside the planet, so each asset can be seen on its own.</p>
+    <div class="grid2">
+      <div class="sheet"><h3>The hero</h3><img src="images/assets/hero.png" alt="The round coral alien in four poses: resting, two walking frames, and defeated with crossed-out eyes" loading="lazy"><p>A round coral body with cream spots, eight stubby legs with toe pads, two glowing feelers. It blinks, its body squashes as it walks, and its legs step in alternating pairs. Last pose: defeated.</p></div>
+      <div class="sheet"><h3>The slime</h3><img src="images/assets/slime.png" alt="The black slime: normal, wrapped in silk, and chewing through a web" loading="lazy"><p>A glossy tar puddle with five yellow eyes that all track the hero, boils that swell and burst, a toothed mouth and drool. Middle: slowed by a silk hit. Right: chewing a web, with green acid spray.</p></div>
+      <div class="sheet"><h3>The split</h3><img src="images/assets/split.png" alt="Three stages of the slime tearing itself into two" loading="lazy"><p>After the third ship part, the slime pinches in the middle, stretches strings of tar and tears into two hunters.</p></div>
+      <div class="sheet"><h3>Ship parts and the thief</h3><img src="images/assets/parts.png" alt="Gear, thruster, mini rocket, metal plate, plastic pipe, and the small blue creature carrying the pipe" loading="lazy"><p>Gear, thruster, mini rocket, metal plate and plastic pipe. The small blue hopper carries the pipe and runs from you until you web it.</p></div>
+      <div class="sheet"><h3>Pick-ups</h3><img src="images/assets/items.png" alt="Eight round pick-up badges" loading="lazy">
+        <ul class="legend"><li><b>Speed</b> walk faster</li><li><b>Fire rate</b> faster silk</li><li><b>Web time</b> webs last longer</li><li><b>Health</b> +30</li><li><b>Wide purify</b> silk cleans a cross of tiles</li><li><b>Power silk</b> breaks fences and trees</li><li><b>Silk frenzy</b> 30 s of free, very fast silk</li><li><b>Endless stamina</b> 30 s of running</li></ul></div>
+      <div class="sheet"><h3>The ship</h3><img src="images/assets/rocket.png" alt="The repaired white and red rocket beside the rusty wreck lying on its side" loading="lazy"><p>The wreck lies on its side, rusted and dented, until the repair finishes. Then it stands up, fires and leaves.</p></div>
+    </div>
+    <figure class="shot" style="margin-top:16px"><img src="images/mech/props.png" alt="Close-up near the planet's horizon showing pom trees, mushrooms, pines, bushes and a fence leaning outward" loading="lazy"><figcaption><b>The planet's props.</b> Pom trees, parasol mushrooms, tiered pines, berry bushes and fence pens are built from balls and sticks at real height above the sphere, so near the horizon they lean outward and stand against the sky. Four ground types (mint meadow, lilac moss, apricot sand, lagoon) are laid out by smooth noise; flowers, toadstools, grass and pebbles are scattered on free tiles.</figcaption></figure>
+  </section>
+
+  <section id="mechanics">
+    <h2>The mechanics</h2>
+    <svg class="loop" viewBox="0 0 900 250" role="img" aria-label="Game loop: the slime chases you and lays tar; tar spreads; silk slows the slime, cleans tar and builds webs; you collect five parts, then hold the wreck for 45 seconds to escape">
+      <style>.b{fill:#151945;stroke:rgba(255,255,255,.25);stroke-width:1.5}.t{fill:#f7f5ff;font:600 17px Fredoka,system-ui,sans-serif}.s{fill:#bdbfe8;font:14px Fredoka,system-ui,sans-serif}.a{stroke:#7df0bf;stroke-width:2.5;fill:none;marker-end:url(#h)}.r{stroke:#a565ff}</style>
+      <defs><marker id="h" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#7df0bf"/></marker></defs>
+      <rect class="b" x="10" y="20" width="200" height="80" rx="16"/><text class="t" x="30" y="52">The slime chases</text><text class="s" x="30" y="76">0.8 × your walking speed</text>
+      <rect class="b" x="350" y="20" width="200" height="80" rx="16"/><text class="t" x="370" y="52">Tar spreads</text><text class="s" x="370" y="76">about 30 s per tile, unevenly</text>
+      <rect class="b" x="690" y="20" width="200" height="80" rx="16"/><text class="t" x="710" y="52">Ground shrinks</text><text class="s" x="710" y="76">tar hurts 30 HP per second</text>
+      <rect class="b" x="10" y="150" width="200" height="80" rx="16"/><text class="t" x="30" y="182">You spray silk</text><text class="s" x="30" y="206">10 s of spray, 5 s cooldown</text>
+      <rect class="b" x="350" y="150" width="200" height="80" rx="16"/><text class="t" x="370" y="182">Collect 5 parts</text><text class="s" x="370" y="206">slime splits at the third</text>
+      <rect class="b" x="690" y="150" width="200" height="80" rx="16"/><text class="t" x="710" y="182">Hold the wreck 45 s</text><text class="s" x="710" y="206">then lift off and win</text>
+      <path class="a r" d="M212 60H344"/><path class="a r" d="M552 60H684"/>
+      <path class="a" d="M110 148V104"/><text class="s" x="120" y="130">slows it, walls it out</text>
+      <path class="a" d="M200 150C300 120 360 110 400 104"/><text class="s" x="250" y="118">cleans tar</text>
+      <path class="a" d="M212 190H344"/><path class="a" d="M552 190H684"/>
+    </svg>
+    <div class="grid2" style="margin-top:12px">
+      <figure class="shot"><img src="images/mech/tar-spreads.png" alt="A patch of tar with violet edges creeping into neighbouring tiles" loading="lazy"><figcaption><b>Tar spreads on its own.</b> Every tar tile waits its own random time, about 30 seconds, then creeps into one clean neighbour from the side it touches. The violet front shows a tile being taken. Left alone, half the planet is gone in about 3 minutes and nearly all of it in about 6.</figcaption></figure>
+      <figure class="shot"><img src="images/mech/web-wall.png" alt="A row of webs between the hero and the slime" loading="lazy"><figcaption><b>Webs are walls.</b> The slime walks straight at you. When it meets a web it stops and chews, about 3 seconds per web, so a row of webs buys time. Holding G keeps a web under your own feet.</figcaption></figure>
+      <figure class="shot"><img src="images/mech/silk-cleans-tar.png" alt="The hero next to webbed tiles on the edge of a tar field" loading="lazy"><figcaption><b>Silk cleans tar.</b> A silk shot that lands on tar turns that tile back to clean ground; on clean ground it leaves a web. Hold Space to spray continuously, up to 8 tiles ahead.</figcaption></figure>
+      <div class="sheet"><h3>Numbers</h3>
+        <table class="nums"><tbody>
+          <tr><td>Planet</td><td>6 faces × 20 × 20 = 2,400 tiles</td></tr>
+          <tr><td>Walk / run</td><td>2.5 / 4 tiles per second</td></tr>
+          <tr><td>Slime speed</td><td>2 tiles per s, 1.25 when hit</td></tr>
+          <tr><td>Damage</td><td>30 HP per second, 100 HP</td></tr>
+          <tr><td>Silk</td><td>range 8, about 4.5 shots per s</td></tr>
+          <tr><td>Spray limit</td><td>10 s, then 5 s to cool</td></tr>
+          <tr><td>Web lasts</td><td>10 s, +5 per upgrade</td></tr>
+          <tr><td>Repair</td><td>45 s inside the ring</td></tr>
+        </tbody></table></div>
+    </div>
+  </section>
+
   <section id="stills">
     <h2>Stills</h2>
     <p class="meta">Each image links to the full 5000-pixel PNG.</p>
@@ -147,6 +211,7 @@ footer{color:var(--dim);font-size:15px}
       <div><b>3. Tuning by argument.</b> I asked for tar that spreads a tile every 5 seconds. The model simulated it, showed that the planet would be gone in two minutes against my wish for a 15-minute game, and asked me to choose. I chose about 30 seconds a tile.</div>
       <div><b>4. The look is thrown out.</b> I called the pixel art ugly and rough. The renderer was rewritten from nothing as vector drawing at screen resolution, with props that stand at true height on the sphere.</div>
       <div><b>5. Rules change again.</b> Continuous silk, silk that cleans, two new pick-ups, a simpler slime.</div>
+      <div><b>6. Documentation.</b> This page, the PDF and the stills. The asset and mechanics sections were added with Claude Opus 5.5 after the game itself was finished; their images are rendered by the game's own code.</div>
     </div>
     <h3>Which model</h3>
     <p class="note">The game was made with Claude Fable 5.2. For one stretch in the middle of the art rewrite the session was switched to Claude Opus 5.5 without my intending it, and a first draft of the new renderer was written by that model. I asked for the game to be made with Fable throughout, so that draft was set aside and the renderer in the game was written again by Fable 5.2 to its own design. The draft is kept in the repository under <code>process/</code> for the record.</p>
