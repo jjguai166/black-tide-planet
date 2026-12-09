@@ -45,7 +45,9 @@ kbd{font:inherit;font-weight:600;font-size:15px;background:rgba(255,255,255,.12)
 .sheet img{width:100%;height:auto;display:block}
 .sheet h3{margin:0}
 .sheet p{margin:0;color:var(--dim);font-size:16px}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
+.sheet.wide{grid-column:1/-1}
+.sheet img{max-height:200px;object-fit:contain}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 16px;font-size:15px;color:var(--dim);margin:0;padding:0;list-style:none}
 .legend b{color:var(--ink);font-weight:600}
 .shot{margin:0}
@@ -134,11 +136,11 @@ footer{color:var(--dim);font-size:15px}
       <div class="sheet"><h3>The slime</h3><img src="images/assets/slime.png" alt="The black slime: normal, wrapped in silk, and chewing through a web" loading="lazy"><p>A glossy tar puddle with five yellow eyes that all track the hero, boils that swell and burst, a toothed mouth and drool. Middle: slowed by a silk hit. Right: chewing a web, with green acid spray.</p></div>
       <div class="sheet"><h3>The split</h3><img src="images/assets/split.png" alt="Three stages of the slime tearing itself into two" loading="lazy"><p>After the third ship part, the slime pinches in the middle, stretches strings of tar and tears into two hunters.</p></div>
       <div class="sheet"><h3>Ship parts and the thief</h3><img src="images/assets/parts.png" alt="Gear, thruster, mini rocket, metal plate, plastic pipe, and the small blue creature carrying the pipe" loading="lazy"><p>Gear, thruster, mini rocket, metal plate and plastic pipe. The small blue hopper carries the pipe and runs from you until you web it.</p></div>
-      <div class="sheet"><h3>Pick-ups</h3><img src="images/assets/items.png" alt="Eight round pick-up badges" loading="lazy">
+      <div class="sheet wide"><h3>Pick-ups</h3><img src="images/assets/items.png" alt="Eight round pick-up badges" loading="lazy">
         <ul class="legend"><li><b>Speed</b> walk faster</li><li><b>Fire rate</b> faster silk</li><li><b>Web time</b> webs last longer</li><li><b>Health</b> +30</li><li><b>Wide purify</b> silk cleans a cross of tiles</li><li><b>Power silk</b> breaks fences and trees</li><li><b>Silk frenzy</b> 30 s of free, very fast silk</li><li><b>Endless stamina</b> 30 s of running</li></ul></div>
       <div class="sheet"><h3>The ship</h3><img src="images/assets/rocket.png" alt="The repaired white and red rocket beside the rusty wreck lying on its side" loading="lazy"><p>The wreck lies on its side, rusted and dented, until the repair finishes. Then it stands up, fires and leaves.</p></div>
     </div>
-    <figure class="shot" style="margin-top:16px"><img src="images/mech/props.png" alt="Close-up near the planet's horizon showing pom trees, mushrooms, pines, bushes and a fence leaning outward" loading="lazy"><figcaption><b>The planet's props.</b> Pom trees, parasol mushrooms, tiered pines, berry bushes and fence pens are built from balls and sticks at real height above the sphere, so near the horizon they lean outward and stand against the sky. Four ground types (mint meadow, lilac moss, apricot sand, lagoon) are laid out by smooth noise; flowers, toadstools, grass and pebbles are scattered on free tiles.</figcaption></figure>
+    <figure class="shot" style="margin-top:16px;max-width:720px"><img src="images/mech/props.png" alt="Close-up near the planet's horizon showing pom trees, mushrooms, pines, bushes and a fence leaning outward" loading="lazy"><figcaption><b>The planet's props.</b> Pom trees, parasol mushrooms, tiered pines, berry bushes and fence pens are built from balls and sticks at real height above the sphere, so near the horizon they lean outward and stand against the sky. Four ground types (mint meadow, lilac moss, apricot sand, lagoon) are laid out by smooth noise; flowers, toadstools, grass and pebbles are scattered on free tiles.</figcaption></figure>
   </section>
 
   <section id="mechanics">
