@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Black Tide Planet</title>
+<style>
+@font-face{font-family:"Fredoka";font-weight:300 700;src:url(../src/fredoka.woff2) format("woff2")}
+@page{size:Letter;margin:18mm 20mm}
+body{font-family:"Fredoka",sans-serif;font-size:10.6pt;line-height:1.45;color:#1b1c3a;margin:0}
+h1{font-size:30pt;line-height:1;margin:0 0 4pt;color:#3b2a9a}
+h2{font-size:13pt;margin:13pt 0 3pt;color:#3b2a9a}
+p{margin:0 0 6pt} ul,ol{margin:0 0 6pt;padding-left:16pt} li{margin-bottom:1.5pt}
+.meta{color:#55577a} img.hero{width:100%;border-radius:6pt;margin:8pt 0 2pt}
+.row{display:flex;gap:14pt;align-items:flex-start} .row img{width:74pt;height:74pt}
+table{border-collapse:collapse;margin:0 0 6pt} td{padding:1.5pt 12pt 1.5pt 0;vertical-align:top} td:first-child{font-weight:600;white-space:nowrap}
+.note{border-left:2.5pt solid #7c5cf0;padding-left:8pt}
+</style></head><body>
+<h1>Black Tide Planet</h1>
+<p class="meta"><b>Name:</b> <span data-fill="name">[Your name]</span> &nbsp; <b>Contact:</b> <span data-fill="email">[your email]</span><br>
+Live: https://jjguai166.github.io/black-tide-planet/ &nbsp; Source: https://github.com/jjguai166/black-tide-planet</p>
+<img class="hero" src="../images/still-2-silk-and-slime-web.jpg" alt="">
+<h2>Abstract</h2>
+<p>Black Tide Planet is a browser game set on a planet of 2,400 tiles, small enough to walk around in half a minute. You steer a round eight-legged alien that stays in the middle of the screen while the planet rolls under it. A black slime follows without rest; every tile it touches turns to tar, and the tar keeps creeping outward. Silk is your only tool: it slows the slime, cleans tar and builds short-lived walls. Find five ship parts, hold the wreck for 45 seconds while it repairs, and leave. The work is a single HTML file, written entirely by an AI model under my direction.</p>
+<h2>Artist statement</h2>
+<p>The starting brief asked for a microworld with a place, a creature and an interaction. I wanted the place itself to be the thing under threat, so it had to be small enough to hold in view and to lose. A planet whose curve you can see does that: you are never looking at a level, you are looking at all there is.</p>
+<p>The slime is slow on purpose, four fifths of walking speed. It never wins by speed, only by patience and by the ground it takes away. Over ten minutes the same picture changes meaning: a toy in mint, lilac and apricot becomes a map of where you can no longer stand. Silk is weak and temporary. A web lasts ten seconds, so nothing you build is kept; you only buy time.</p>
+<p>The look went through two versions. I rejected the first, low-resolution pixel art, as rough. The final one is clean vector drawing in true perspective: trees, bushes and fences are balls and sticks at real height, so they lean outward as the ground curves away. The hero is seen from above, round and soft with eight stubby legs, an alien and not a spider.</p>
+<h2>The role of AI</h2>
+<p>All code and all drawing were written by Claude (Anthropic) in one long conversation; I wrote none. My part was the concept, the rules, every decision, playtesting and art direction.</p>
+<ul>
+<li><b>Rules before code.</b> I dictated the game in plain language. The model answered with a design document and eight open questions, which I settled before anything was built.</li>
+<li><b>Numbers by simulation.</b> I asked for tar that spreads a tile every 5 seconds. The model ran the rules with a scripted player, showed the planet would be gone in two minutes, and asked me to choose. I chose about 30 seconds a tile.</li>
+<li><b>Self-checking.</b> The model photographed its own builds in a headless browser and found one real bug in the slime's path search before I played.</li>
+<li><b>Taste stayed with me.</b> Its first look was competent and wrong. The second came only after a blunt rejection and specific direction: clean, bright, round.</li>
+</ul>
+<p class="note">Model: Claude Fable 5.2. For one stretch of the art rewrite the session was switched to Claude Opus 5.5 without my intending it, and a draft renderer was written by that model. That draft was set aside; the renderer in the game was written again by Fable 5.2. Both the rejected pixel renderer and the unused draft are kept in the repository under <code>process/</code>.</p>
+<h2>Install, run, exhibit</h2>
+<div class="row"><div>
+<ol>
+<li><b>Online:</b> open the live link and press “Play full screen”.</li>
+<li><b>Offline:</b> unzip <code>black-tide-planet.zip</code> and open <code>game/index.html</code> in a current Chrome, Edge, Firefox or Safari. No installation, no network.</li>
+<li><b>Exhibition:</b> a computer with a keyboard, browser in full screen (F11). R restarts the game between visitors.</li>
+</ol>
+<table>
+<tr><td>W A S D / arrows</td><td>walk</td><td>Shift</td><td>run</td></tr>
+<tr><td>Space (hold)</td><td>spray silk, 8 tiles</td><td>G (hold)</td><td>web on your own tile</td></tr>
+</table>
+<p>Silk sprays for 10 seconds, then cools for 5. The archive also holds the source (<code>src/</code>), which rebuilds the single file with <code>python3 build.py</code>.</p>
+</div><img src="../images/qr.svg" alt="QR code"></div>
+</body></html>

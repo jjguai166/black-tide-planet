@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Tide Planet</title>
+<meta name="claude:search" content="Black Tide Planet is an alien planet survival game drawn in bright, clean vector art. You steer a round eight-legged alien with the keyboard across a tiny rolling planet of pastel tiles, dodge a black slime and the toxic ground it spreads, and shoot silk to slow it, bridge the poison and build walls. Collect five ship parts, repair the ship and escape. It looks like a toy planet in mint, lilac, apricot and aqua floating in deep blue space.">
+<style>
+/* Design: one committed world, a candy-bright toy planet in indigo space. A 16:10 stage centred on the page;
+   the HUD floats over it as soft glass pills set in one rounded face, all sized in game units (--u). */
+:root{color-scheme:dark;--space:#0c0f2e;--ink:#f7f5ff;--dim:#bdbfe8;--glass:rgba(16,18,54,.68);--edge:rgba(255,255,255,.18);--track:rgba(255,255,255,.15);--coral:#ff7a66;--mint:#7df0bf;--sun:#ffd166;--tar:#9a5cff;--font:"Fredoka","Nunito","Hiragino Maru Gothic ProN","Segoe UI",system-ui,sans-serif}
+/*@FONT@*/
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html,body{margin:0;height:100%;background:var(--space);overflow:hidden}
+body{display:grid;place-items:center;font-family:var(--font);font-weight:500;color:var(--ink)}
+#wrap{position:relative;--u:2px;background:var(--space);border-radius:calc(var(--u)*5);overflow:hidden;user-select:none;-webkit-user-select:none}
+#cv{width:100%;height:100%;display:block;outline:none}
+kbd{font:inherit;font-weight:600;font-size:calc(var(--u)*6.2);display:inline-block;min-width:1.5em;box-sizing:border-box;text-align:center;padding:calc(var(--u)*.4) calc(var(--u)*2.2);margin-right:calc(var(--u)*1);border-radius:calc(var(--u)*2.5);background:rgba(255,255,255,.13);border:calc(var(--u)*.5) solid var(--edge);border-bottom-width:calc(var(--u)*1.4);color:var(--ink)}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="cv" width="1120" height="700" tabindex="0" aria-label="Game screen"></canvas>
+
+  <style>
+  #hud{position:absolute;inset:0;pointer-events:none;display:none;font-size:calc(var(--u)*7);line-height:1.2}
+  .glass{background:var(--glass);border:calc(var(--u)*.5) solid var(--edge);border-radius:calc(var(--u)*6);box-sizing:border-box}
+  #vitals{position:absolute;left:calc(var(--u)*8);top:calc(var(--u)*8);display:grid;gap:calc(var(--u)*3);padding:calc(var(--u)*4.5) calc(var(--u)*6) calc(var(--u)*4.5) calc(var(--u)*5)}
+  .row{display:flex;align-items:center;gap:calc(var(--u)*3.5)}
+  .row>svg{width:calc(var(--u)*8);height:calc(var(--u)*8);flex:none}
+  .bar{width:calc(var(--u)*84);height:calc(var(--u)*6);border-radius:calc(var(--u)*3);background:var(--track);overflow:hidden}
+  .bar>b{display:block;height:100%;width:100%;border-radius:inherit}
+  #hpf{background:linear-gradient(90deg,#ff7a66,#ff4f8b)}
+  #stf{background:linear-gradient(90deg,#ffd166,#ffb347)}
+  .bar.low>b{background:#8f88a8}
+  #silkbox{position:relative}
+  #silk{display:flex;gap:calc(var(--u)*1.5)}
+  #silk>i{display:block;width:calc(var(--u)*12.75);height:calc(var(--u)*6);border-radius:calc(var(--u)*3);background:var(--track);overflow:hidden}
+  #silk>i>b{display:block;height:100%;background:#fff;border-radius:inherit}
+  #silk.hot>i{background:rgba(255,122,102,.4)}
+  #cool{position:absolute;inset:0;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:calc(var(--u)*5.6);font-variant-numeric:tabular-nums;color:#fff}
+  #tray{position:absolute;right:calc(var(--u)*8);top:calc(var(--u)*8);display:flex;flex-direction:column;align-items:flex-end;gap:calc(var(--u)*3)}
+  #partrow{display:flex;align-items:center;gap:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*6) calc(var(--u)*3) calc(var(--u)*3)}
+  #parts{display:flex;gap:calc(var(--u)*1.5)}
+  #parts img{display:block;width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:calc(var(--u)*4.5);background:rgba(255,255,255,.08);filter:grayscale(1) brightness(.62);opacity:.5}
+  #parts img.on{filter:none;opacity:1;background:rgba(255,209,102,.24);box-shadow:inset 0 0 0 calc(var(--u)*.7) rgba(255,209,102,.85)}
+  #pcount{font-size:calc(var(--u)*10);font-weight:600;font-variant-numeric:tabular-nums}
+  #ups{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:calc(var(--u)*2);max-width:calc(var(--u)*170)}
+  #ups span{padding:calc(var(--u)*1.2) calc(var(--u)*4.5);font-size:calc(var(--u)*6);color:var(--mint);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #poll{position:absolute;left:50%;top:calc(var(--u)*8);transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*4);padding:calc(var(--u)*2.6) calc(var(--u)*6);font-size:calc(var(--u)*6.4);font-variant-numeric:tabular-nums;white-space:nowrap}
+  #poll .bar{width:calc(var(--u)*46);height:calc(var(--u)*4)}
+  #pollf{background:var(--tar);width:0}
+  #repair{position:absolute;left:50%;bottom:calc(var(--u)*12);transform:translateX(-50%);display:none;padding:calc(var(--u)*4) calc(var(--u)*8) calc(var(--u)*5);text-align:center;color:var(--sun)}
+  #repair .bar{width:calc(var(--u)*190);height:calc(var(--u)*7);border-radius:calc(var(--u)*3.5);margin-top:calc(var(--u)*3)}
+  #repf{background:var(--sun);width:0}
+  #repair.active{color:var(--mint)}
+  #repair.active #repf{background:var(--mint)}
+  #toast{position:absolute;left:50%;top:21%;transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--u)*8);padding:calc(var(--u)*3) calc(var(--u)*9)}
+  #toast:empty{display:none}
+  #hint{position:absolute;right:calc(var(--u)*9);bottom:calc(var(--u)*8);display:flex;gap:calc(var(--u)*6);font-size:calc(var(--u)*6);color:var(--dim)}
+  </style>
+  <div id="hud">
+    <div id="vitals" class="glass">
+      <div class="row" title="Health"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#ff6f7f" d="M8 14.2C2.2 10.4 1 7.6 1 5.4 1 3.4 2.6 2 4.4 2 5.9 2 7.2 2.9 8 4.1 8.8 2.9 10.1 2 11.6 2 13.4 2 15 3.4 15 5.4c0 2.2-1.2 5-7 8.800z"/></svg><div class="bar"><b id="hpf"></b></div></div>
+      <div class="row" title="Stamina"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="#ffd166" d="M9.6 1 3 9.2h4.1L6.2 15 13 6.6H8.700z"/></svg><div class="bar"><b id="stf"></b></div></div>
+      <div class="row" title="Silk"><svg viewBox="0 0 16 16" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"><path d="M8 1.2v13.6M1.2 8h13.600M3.200 3.200l9.600 9.600M12.800 3.200l-9.600 9.600"/><path d="M8 4.400 10.500 5.500 11.600 8 10.500 10.500 8 11.600 5.500 10.500 4.400 8 5.500 5.500z"/></g></svg><div id="silkbox"><div id="silk"></div><em id="cool"></em></div></div>
+    </div>
+    <div id="tray">
+      <div id="partrow" class="glass"><span id="parts"></span><span id="pcount">0/5</span></div>
+      <div id="ups"></div>
+    </div>
+    <div id="poll" class="glass"><span id="pollt">Pollution 0%</span><span class="bar"><b id="pollf"></b></span></div>
+    <div id="repair" class="glass"><span id="replab">Ship repair</span><div class="bar"><b id="repf"></b></div></div>
+    <div id="toast" class="glass"></div>
+    <div id="hint"><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>move</span><span><kbd>Shift</kbd>run</span><span><kbd>Space</kbd>shoot silk</span><span><kbd>G</kbd>web here</span></div>
+  </div>
+
+  <style>
+  #ov{position:absolute;inset:0;display:none;align-items:center;background:linear-gradient(90deg,rgba(12,15,46,.9) 0%,rgba(12,15,46,.66) 36%,rgba(12,15,46,0) 64%)}
+  #ov.show{display:flex}
+  #ov .col{margin-left:calc(var(--u)*34);width:calc(var(--u)*222);display:flex;flex-direction:column;align-items:flex-start;gap:calc(var(--u)*7);font-size:calc(var(--u)*7.4);line-height:1.5}
+  #ov h1{margin:0;font-size:calc(var(--u)*36);line-height:.92;font-weight:700;letter-spacing:-.01em;text-wrap:balance;text-shadow:0 calc(var(--u)*1.6) 0 #5b34c9}
+  #ov.dead h1{font-size:calc(var(--u)*28);color:#ff9aa8;text-shadow:0 calc(var(--u)*1.6) 0 #7a1f4a}
+  #ov.win h1{font-size:calc(var(--u)*30);color:var(--mint);text-shadow:0 calc(var(--u)*1.6) 0 #12796a}
+  #ov p{margin:0;color:var(--dim);text-wrap:pretty}
+  #ov .sub{color:var(--ink);font-size:calc(var(--u)*9.5);margin-top:calc(var(--u)*-3)}
+  #ov .keys{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--u)*2.6) calc(var(--u)*6);align-items:center}
+  #ov dl{margin:0;display:grid;grid-template-columns:auto auto;gap:calc(var(--u)*1.5) calc(var(--u)*10);font-variant-numeric:tabular-nums}
+  #ov dt{color:var(--dim)}
+  #ov dd{margin:0;font-weight:600}
+  #ov .go{display:flex;align-items:center;gap:calc(var(--u)*6);font-size:calc(var(--u)*6.4)}
+  #ov button{font:inherit;font-weight:600;font-size:calc(var(--u)*9);color:#31103a;background:var(--coral);border:0;border-radius:calc(var(--u)*12);padding:calc(var(--u)*3.5) calc(var(--u)*13);cursor:pointer;pointer-events:auto;box-shadow:0 calc(var(--u)*1.6) 0 #c4475c}
+  #ov button:hover{background:#ff937f}
+  #ov button:focus-visible{outline:calc(var(--u)*1) solid #fff;outline-offset:calc(var(--u)*1.5)}
+  #ov .touch{display:none;color:var(--sun)}
+  @media (hover:none) and (pointer:coarse){#ov .touch{display:block}}
+  </style>
+  <div id="ov"></div>
+</div>
+<script>
