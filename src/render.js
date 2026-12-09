@@ -625,14 +625,14 @@ function render(t) {
   const near = [];
   for (const s of G.slimes) if (vis(s)) {
     const sx = PJ.x, sy = PJ.y, sc = PJ.s, dir = Math.atan2(hy - sy, hx - sx), d = Math.hypot(sx - hx, sy - hy);
-    const f = () => { if (s.split > 0) drawSplit(sx, sy, t, 1 - s.split / CFG.SPLIT_T, sc); else drawSlime(sx, sy, s.size * 1.5 * sc, t, s.seed, dir, s.slow > 0, s.corrode >= 0); };
+    const f = () => { if (s.split > 0) drawSplit(sx, sy, t, 1 - s.split / CFG.SPLIT_T, sc); else { if (s.rage > 0) { ctx.globalAlpha = 0.35 + 0.2 * Math.sin(t * 14); dot(sx, sy, 21 * s.size * sc, '#ff3b5c'); ctx.globalAlpha = 1; } drawSlime(sx, sy, s.size * 1.5 * sc, t, s.seed, dir, s.slow > 0, s.corrode >= 0); } };
     if (d < 40 * CAM.zoom) near.push(f); else list.push({ k: key(3e6), f });
   }
   list.sort((a, b) => a.k - b.k);
   for (const e of list) {
     if (e.f) { e.f(); continue; }
     const c = e.c, o = OBJ[c];
-    if (o === FENCE) drawFence(c);
+    if (o === FENCE) { drawFence(c); if (FHP[c]) { cellPt(c, 0.5, 0.5, 0.9); const w = 0.7 * PJ.c, k = 1 - FHP[c] / CFG.FENCE_HITS; ctx.fillStyle = 'rgba(16,18,54,0.75)'; rr(PJ.x - w / 2, PJ.y - 1.6, w, 3.2, 1.6); ctx.fill(); ctx.fillStyle = '#ffd166'; rr(PJ.x - w / 2, PJ.y - 1.6, Math.max(3.2, w * k), 3.2, 1.6); ctx.fill(); } }
     else { if (o === TREE) drawTree(c, fine); else drawBush(c, fine); if (WEBT[c] > 0) wrapWeb(c, WEBT[c] < 2 ? 0.4 + 0.6 * Math.abs(Math.sin(t * 5)) : 1, z); }
   }
   drawShade(); if (shx || shy) ctx.translate(shx, shy);
@@ -769,7 +769,7 @@ function updateHud() {
   HUD.pcount.textContent = G.got + '/5';
   const u = G.up, a = [];
   if (u.speed) a.push('Speed ×' + u.speed); if (u.rate) a.push('Fire rate ×' + u.rate); if (u.life) a.push('Web time ×' + u.life); if (u.power) a.push('Power silk');
-  if (G.purify > 0) a.push('Wide purify ' + Math.ceil(G.purify) + ' s'); if (G.frenzy > 0) a.push('Silk frenzy ' + Math.ceil(G.frenzy) + ' s'); if (G.vigor > 0) a.push('Endless stamina ' + Math.ceil(G.vigor) + ' s');
+  if (G.frenzy > 0) a.push('Silk frenzy ' + Math.ceil(G.frenzy) + ' s'); if (G.vigor > 0) a.push('Endless stamina ' + Math.ceil(G.vigor) + ' s');
   const ups = a.join('|'); if (ups !== shownUps) { shownUps = ups; HUD.ups.innerHTML = a.map((s) => '<span class="glass">' + s + '</span>').join(''); }
   const pol = Math.round(G.blackCount / NC * 100);
   HUD.pollt.textContent = 'Pollution ' + pol + '%'; HUD.pollf.style.width = pol + '%';

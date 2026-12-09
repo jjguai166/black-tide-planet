@@ -12,9 +12,12 @@ const CFG = {
   STAMINA_REGEN: 6,      // seconds to refill
   WRAP_SLOW: 0.5,        // speed multiplier inside a webbed tree or bush
   SLIME_SPEED: 0.8,      // slime speed relative to player walk
-  SLIME_SLOW: 0.5,       // slime speed after a silk hit
-  SLIME_SLOW_T: 3,
-  CORRODE_T: 3,          // seconds for a slime to corrode one web cell
+  SLIME_SLOW: 0.62,      // slime speed after a silk hit
+  SLIME_SLOW_T: 1.2,
+  CORRODE_T: 1.5,        // seconds for a slime to corrode one web cell
+  HOLD_MAX: 3,           // silk and webs can hold a slime back this long in total …
+  RAGE_T: 5,             // … then it shrugs silk off and tears through webs for this long
+  FENCE_HITS: 7,         // power-silk shots needed to break one fence tile
   DMG: 30,               // damage per second
   SPREAD_MIN: 22, SPREAD_MAX: 34,     // per-cell wait before it creeps into a neighbour (seconds); with INFECT_T this is ~30 s per cell
   INFECT_T: 2,           // seconds to creep into a neighbouring cell
@@ -52,7 +55,7 @@ const TER = new Uint8Array(NC), OBJ = new Uint8Array(NC), DECO = new Uint8Array(
 const BLACK = new Uint8Array(NC), IMM = new Uint8Array(NC), INFK = new Uint8Array(NC), WTOUCH = new Uint8Array(NC);
 const INF = new Float32Array(NC), SPREADT = new Float32Array(NC), WEBT = new Float32Array(NC), DIST = new Float32Array(NC);
 const CR = new Uint8Array(NC), CG = new Uint8Array(NC), CB = new Uint8Array(NC);
-const RES = new Uint8Array(NC);
+const RES = new Uint8Array(NC), FHP = new Uint8Array(NC);
 const V3 = [0, 0, 0];
 
 function cellOf(x, y, z) {
@@ -139,7 +142,6 @@ function setBlack(c) {
 function cleanseCell(c) { if (BLACK[c]) { BLACK[c] = 0; SPREADT[c] = 0; } INF[c] = 0; }
 function cleanse(c) {
   cleanseCell(c);
-  if (G.purify > 0 && CFG.PURIFY_RADIUS >= 1) for (let k = 0; k < 4; k++) cleanseCell(NB[c * 4 + k]);
   fx('sparkle', CX[c], CY[c], CZ[c]);
 }
 function webLife() { return CFG.WEB_LIFE + CFG.WEB_LIFE_UP * G.up.life; }
@@ -175,7 +177,7 @@ function around(c, r) { // square of radius r around c on the same face (used on
 function newGame(seed) {
   seed = (seed === undefined ? (Date.now() & 0x7fffffff) : seed) | 0;
   rnd = mulberry32(seed);
-  for (const a of [TER, OBJ, DECO, OVAR, BLACK, IMM, INFK, WTOUCH, RES]) a.fill(0);
+  for (const a of [TER, OBJ, DECO, OVAR, BLACK, IMM, INFK, WTOUCH, RES, FHP]) a.fill(0);
   for (const a of [INF, SPREADT, WEBT]) a.fill(0);
   DIST.fill(1e9);
   G = {
@@ -262,7 +264,7 @@ function newGame(seed) {
   return G;
 }
 function spawnItem(avoid) {
-  const types = ['speed', 'rate', 'life', 'heal', 'purify', 'frenzy', 'vigor', 'frenzy'];
+  const types = ['speed', 'rate', 'life', 'heal', 'frenzy', 'vigor'];
   for (let t = 0; t < 500; t++) {
     const c = (rnd() * NC) | 0;
     if (OBJ[c] || BLACK[c] || IMM[c] || c === G.wreckCell) continue;
@@ -271,7 +273,7 @@ function spawnItem(avoid) {
     let type = types[(rnd() * types.length) | 0];
     if (type === 'speed' && G.up.speed >= CFG.MAX_STACK) type = 'heal';
     if (type === 'rate' && G.up.rate >= CFG.MAX_STACK) type = 'heal';
-    if (type === 'life' && G.up.life >= CFG.MAX_STACK) type = 'purify';
+    if (type === 'life' && G.up.life >= CFG.MAX_STACK) type = 'vigor';
     G.items.push({ type, x: CX[c], y: CY[c], z: CZ[c] });
     return;
   }
@@ -359,7 +361,7 @@ function updateProjectiles(dt) {
       const c = Math.cos(p.s), s = Math.sin(p.s);
       p.x = p.ox * c + p.tx * s; p.y = p.oy * c + p.ty * s; p.z = p.oz * c + p.tz * s;
       for (const sl of G.slimes) if (angCells(p.x, p.y, p.z, sl.x, sl.y, sl.z) < 0.75 * sl.size) {
-        sl.slow = CFG.SLIME_SLOW_T; fx('burst', sl.x, sl.y, sl.z); done = true; break;
+        if (!(sl.rage > 0)) sl.slow = CFG.SLIME_SLOW_T; fx(sl.rage > 0 ? 'puff' : 'burst', sl.x, sl.y, sl.z); done = true; break;
       }
       if (done) break;
       const cr = G.creature;
@@ -367,7 +369,7 @@ function updateProjectiles(dt) {
       const cell = cellOf(p.x, p.y, p.z);
       if (cell !== p.start) {
         const o = OBJ[cell];
-        if (o === FENCE) { if (G.up.power) destroyObj(cell); else fx('puff', p.x, p.y, p.z); done = true; }
+        if (o === FENCE) { if (G.up.power && ++FHP[cell] >= CFG.FENCE_HITS) { FHP[cell] = 0; destroyObj(cell); } else fx('puff', p.x, p.y, p.z); done = true; }
         else if (o === TREE || o === BUSH) {
           if (G.up.power) destroyObj(cell);
           else if (WEBT[cell] > 0) placeWeb(p.prev);
@@ -422,12 +424,17 @@ function clearLine(s) {
 function updateSlime(s, dt) {
   if (s.split > 0) return;
   if (s.slow > 0) s.slow -= dt;
+  // being held back builds up; past the limit the slime goes into a rage and nothing holds it
+  if (s.rage > 0) { s.rage -= dt; s.slow = 0; }
+  else if (s.slow > 0 || s.corrode >= 0) { s.held = (s.held || 0) + dt; if (s.held >= CFG.HOLD_MAX) { s.held = 0; s.rage = CFG.RAGE_T; s.slow = 0; } }
+  else s.held = Math.max(0, (s.held || 0) - dt * 0.5);
   const sp = (s.slow > 0 ? CFG.SLIME_SLOW : CFG.SLIME_SPEED) * CFG.WALK * CELL_ANG * dt;
   const c = s.cell, pc = G.pcell;
   const tx = G.px, ty = G.py, tz = G.pz;
   if (angCells(s.x, s.y, s.z, tx, ty, tz) < 0.5 * s.size) { s.corrode = -1; return; }   // stop overlapping once it touches the hero
   stepToward(s.x, s.y, s.z, tx, ty, tz, sp, false);
   const c2 = cellOf(TMP[0], TMP[1], TMP[2]);
+  if (c2 !== c && WEBT[c2] > 0 && s.rage > 0) { WEBT[c2] = 0; WTOUCH[c2] = 0; fx('puff', CX[c2], CY[c2], CZ[c2]); }
   if (c2 !== c && WEBT[c2] > 0) {
     if (!WTOUCH[c2]) { WTOUCH[c2] = 1; if (WEBT[c2] > CFG.CORRODE_T) WEBT[c2] = CFG.CORRODE_T; }
     s.corrode = c2; return;

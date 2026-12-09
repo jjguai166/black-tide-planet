@@ -104,9 +104,9 @@ footer{color:var(--dim);font-size:15px}
       <ul>
         <li>Silk can spray for 10 seconds, then needs 5 seconds to cool.</li>
         <li>Silk that lands on tar cleans that tile. On clean ground it leaves a web for 10 seconds.</li>
-        <li>The slime walks straight at you and has to chew through any web in its way, about 3 seconds each.</li>
-        <li>Trees and bushes block you until you web them; fences fall only to power silk.</li>
-        <li>Pick-ups: speed, fire rate, web time, health, wide purify, power silk, silk frenzy (30 seconds of very fast free silk) and endless stamina (30 seconds).</li>
+        <li>The slime walks straight at you and chews through any web in its way, about 1.5 seconds each. Silk and webs can hold it for 3 seconds in total; then it rages for 5 seconds and nothing stops it.</li>
+        <li>Trees and bushes block you until you web them; a fence tile falls only to power silk, after 7 hits.</li>
+        <li>Pick-ups: speed, fire rate, web time, health, power silk, silk frenzy (30 seconds of very fast free silk) and endless stamina (30 seconds).</li>
         <li>One part lies in the open, one inside a fence ring, one in a tar pool, one in a thicket, and one is carried by a small creature you must web first.</li>
         <li>After the third part the slime splits in two.</li>
       </ul>
@@ -137,7 +137,7 @@ footer{color:var(--dim);font-size:15px}
       <div class="sheet"><h3>The split</h3><img src="images/assets/split.png" alt="Three stages of the slime tearing itself into two" loading="lazy"><p>After the third ship part, the slime pinches in the middle, stretches strings of tar and tears into two hunters.</p></div>
       <div class="sheet"><h3>Ship parts and the thief</h3><img src="images/assets/parts.png" alt="Gear, thruster, mini rocket, metal plate, plastic pipe, and the small blue creature carrying the pipe" loading="lazy"><p>Gear, thruster, mini rocket, metal plate and plastic pipe. The small blue hopper carries the pipe and runs from you until you web it.</p></div>
       <div class="sheet wide"><h3>Pick-ups</h3><img src="images/assets/items.png" alt="Eight round pick-up badges" loading="lazy">
-        <ul class="legend"><li><b>Speed</b> walk faster</li><li><b>Fire rate</b> faster silk</li><li><b>Web time</b> webs last longer</li><li><b>Health</b> +30</li><li><b>Wide purify</b> silk cleans a cross of tiles</li><li><b>Power silk</b> breaks fences and trees</li><li><b>Silk frenzy</b> 30 s of free, very fast silk</li><li><b>Endless stamina</b> 30 s of running</li></ul></div>
+        <ul class="legend"><li><b>Speed</b> walk faster</li><li><b>Fire rate</b> faster silk</li><li><b>Web time</b> webs last longer</li><li><b>Health</b> +30</li><li><b>Purify</b> retired: one shot now always cleans exactly one tile</li><li><b>Power silk</b> breaks trees at once, fences in 7 hits</li><li><b>Silk frenzy</b> 30 s of free, very fast silk</li><li><b>Endless stamina</b> 30 s of running</li></ul></div>
       <div class="sheet"><h3>The ship</h3><img src="images/assets/rocket.png" alt="The repaired white and red rocket beside the rusty wreck lying on its side" loading="lazy"><p>The wreck lies on its side, rusted and dented, until the repair finishes. Then it stands up, fires and leaves.</p></div>
     </div>
     <figure class="shot" style="margin-top:16px;max-width:720px"><img src="images/mech/props.png" alt="Close-up near the planet's horizon showing pom trees, mushrooms, pines, bushes and a fence leaning outward" loading="lazy"><figcaption><b>The planet's props.</b> Pom trees, parasol mushrooms, tiered pines, berry bushes and fence pens are built from balls and sticks at real height above the sphere, so near the horizon they lean outward and stand against the sky. Four ground types (mint meadow, lilac moss, apricot sand, lagoon) are laid out by smooth noise; flowers, toadstools, grass and pebbles are scattered on free tiles.</figcaption></figure>
@@ -161,13 +161,15 @@ footer{color:var(--dim);font-size:15px}
     </svg>
     <div class="grid2" style="margin-top:12px">
       <figure class="shot"><img src="images/mech/tar-spreads.png" alt="A patch of tar with violet edges creeping into neighbouring tiles" loading="lazy"><figcaption><b>Tar spreads on its own.</b> Every tar tile waits its own random time, about 30 seconds, then creeps into one clean neighbour from the side it touches. The violet front shows a tile being taken. Left alone, half the planet is gone in about 3 minutes and nearly all of it in about 6.</figcaption></figure>
-      <figure class="shot"><img src="images/mech/web-wall.png" alt="A row of webs between the hero and the slime" loading="lazy"><figcaption><b>Webs are walls.</b> The slime walks straight at you. When it meets a web it stops and chews, about 3 seconds per web, so a row of webs buys time. Holding G keeps a web under your own feet.</figcaption></figure>
-      <figure class="shot"><img src="images/mech/silk-cleans-tar.png" alt="The hero next to webbed tiles on the edge of a tar field" loading="lazy"><figcaption><b>Silk cleans tar.</b> A silk shot that lands on tar turns that tile back to clean ground; on clean ground it leaves a web. Hold Space to spray continuously, up to 8 tiles ahead.</figcaption></figure>
+      <figure class="shot"><img src="images/mech/web-wall.png" alt="A row of webs between the hero and the slime" loading="lazy"><figcaption><b>Webs are walls.</b> The slime walks straight at you. When it meets a web it stops and chews, about 1.5 seconds per web. After 3 seconds of being held back in total it rages, glows red and tears through everything for 5 seconds. Holding G keeps a web under your own feet.</figcaption></figure>
+      <figure class="shot"><img src="images/mech/silk-cleans-tar.png" alt="The hero next to webbed tiles on the edge of a tar field" loading="lazy"><figcaption><b>Silk cleans tar.</b> A silk shot that lands on tar turns that one tile, and only that one, back to clean ground; on clean ground it leaves a web. Hold Space to spray continuously, up to 8 tiles ahead.</figcaption></figure>
       <div class="sheet"><h3>Numbers</h3>
         <table class="nums"><tbody>
           <tr><td>Planet</td><td>6 faces × 20 × 20 = 2,400 tiles</td></tr>
           <tr><td>Walk / run</td><td>2.5 / 4 tiles per second</td></tr>
-          <tr><td>Slime speed</td><td>2 tiles per s, 1.25 when hit</td></tr>
+          <tr><td>Slime speed</td><td>2 tiles per s, 1.55 for 1.2 s when hit</td></tr>
+          <tr><td>Hold limit</td><td>3 s, then 5 s of rage</td></tr>
+          <tr><td>Fence</td><td>7 power-silk hits per tile</td></tr>
           <tr><td>Damage</td><td>30 HP per second, 100 HP</td></tr>
           <tr><td>Silk</td><td>range 8, about 4.5 shots per s</td></tr>
           <tr><td>Spray limit</td><td>10 s, then 5 s to cool</td></tr>
@@ -213,7 +215,8 @@ footer{color:var(--dim);font-size:15px}
       <div><b>3. Tuning by argument.</b> I asked for tar that spreads a tile every 5 seconds. The model simulated it, showed that the planet would be gone in two minutes against my wish for a 15-minute game, and asked me to choose. I chose about 30 seconds a tile.</div>
       <div><b>4. The look is thrown out.</b> I called the pixel art ugly and rough. The renderer was rewritten from nothing as vector drawing at screen resolution, with props that stand at true height on the sphere.</div>
       <div><b>5. Rules change again.</b> Continuous silk, silk that cleans, two new pick-ups, a simpler slime.</div>
-      <div><b>6. Documentation.</b> This page, the PDF and the stills. The asset and mechanics sections were added with Claude Opus 5.5 after the game itself was finished; their images are rendered by the game's own code.</div>
+      <div><b>6. Harder.</b> After more play I asked for fences that take 7 hits, silk that cleans exactly one tile, and a 3-second limit on holding the slime. Made with Fable 5.2.</div>
+      <div><b>7. Documentation.</b> This page, the PDF and the stills. The asset and mechanics sections were added with Claude Opus 5.5 after the game itself was finished; their images are rendered by the game's own code.</div>
     </div>
     <h3>Which model</h3>
     <p class="note">The game was made with Claude Fable 5.2. For one stretch in the middle of the art rewrite the session was switched to Claude Opus 5.5 without my intending it, and a first draft of the new renderer was written by that model. I asked for the game to be made with Fable throughout, so that draft was set aside and the renderer in the game was written again by Fable 5.2 to its own design. The draft is kept in the repository under <code>process/</code> for the record.</p>

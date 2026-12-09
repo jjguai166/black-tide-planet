@@ -113,9 +113,12 @@ const CFG = {
   STAMINA_REGEN: 6,      // seconds to refill
   WRAP_SLOW: 0.5,        // speed multiplier inside a webbed tree or bush
   SLIME_SPEED: 0.8,      // slime speed relative to player walk
-  SLIME_SLOW: 0.5,       // slime speed after a silk hit
-  SLIME_SLOW_T: 3,
-  CORRODE_T: 3,          // seconds for a slime to corrode one web cell
+  SLIME_SLOW: 0.62,      // slime speed after a silk hit
+  SLIME_SLOW_T: 1.2,
+  CORRODE_T: 1.5,        // seconds for a slime to corrode one web cell
+  HOLD_MAX: 3,           // silk and webs can hold a slime back this long in total …
+  RAGE_T: 5,             // … then it shrugs silk off and tears through webs for this long
+  FENCE_HITS: 7,         // power-silk shots needed to break one fence tile
   DMG: 30,               // damage per second
   SPREAD_MIN: 22, SPREAD_MAX: 34,     // per-cell wait before it creeps into a neighbour (seconds); with INFECT_T this is ~30 s per cell
   INFECT_T: 2,           // seconds to creep into a neighbouring cell
@@ -153,7 +156,7 @@ const TER = new Uint8Array(NC), OBJ = new Uint8Array(NC), DECO = new Uint8Array(
 const BLACK = new Uint8Array(NC), IMM = new Uint8Array(NC), INFK = new Uint8Array(NC), WTOUCH = new Uint8Array(NC);
 const INF = new Float32Array(NC), SPREADT = new Float32Array(NC), WEBT = new Float32Array(NC), DIST = new Float32Array(NC);
 const CR = new Uint8Array(NC), CG = new Uint8Array(NC), CB = new Uint8Array(NC);
-const RES = new Uint8Array(NC);
+const RES = new Uint8Array(NC), FHP = new Uint8Array(NC);
 const V3 = [0, 0, 0];
 
 function cellOf(x, y, z) {
@@ -240,7 +243,6 @@ function setBlack(c) {
 function cleanseCell(c) { if (BLACK[c]) { BLACK[c] = 0; SPREADT[c] = 0; } INF[c] = 0; }
 function cleanse(c) {
   cleanseCell(c);
-  if (G.purify > 0 && CFG.PURIFY_RADIUS >= 1) for (let k = 0; k < 4; k++) cleanseCell(NB[c * 4 + k]);
   fx('sparkle', CX[c], CY[c], CZ[c]);
 }
 function webLife() { return CFG.WEB_LIFE + CFG.WEB_LIFE_UP * G.up.life; }
@@ -276,7 +278,7 @@ function around(c, r) { // square of radius r around c on the same face (used on
 function newGame(seed) {
   seed = (seed === undefined ? (Date.now() & 0x7fffffff) : seed) | 0;
   rnd = mulberry32(seed);
-  for (const a of [TER, OBJ, DECO, OVAR, BLACK, IMM, INFK, WTOUCH, RES]) a.fill(0);
+  for (const a of [TER, OBJ, DECO, OVAR, BLACK, IMM, INFK, WTOUCH, RES, FHP]) a.fill(0);
   for (const a of [INF, SPREADT, WEBT]) a.fill(0);
   DIST.fill(1e9);
   G = {
@@ -363,7 +365,7 @@ function newGame(seed) {
   return G;
 }
 function spawnItem(avoid) {
-  const types = ['speed', 'rate', 'life', 'heal', 'purify', 'frenzy', 'vigor', 'frenzy'];
+  const types = ['speed', 'rate', 'life', 'heal', 'frenzy', 'vigor'];
   for (let t = 0; t < 500; t++) {
     const c = (rnd() * NC) | 0;
     if (OBJ[c] || BLACK[c] || IMM[c] || c === G.wreckCell) continue;
@@ -372,7 +374,7 @@ function spawnItem(avoid) {
     let type = types[(rnd() * types.length) | 0];
     if (type === 'speed' && G.up.speed >= CFG.MAX_STACK) type = 'heal';
     if (type === 'rate' && G.up.rate >= CFG.MAX_STACK) type = 'heal';
-    if (type === 'life' && G.up.life >= CFG.MAX_STACK) type = 'purify';
+    if (type === 'life' && G.up.life >= CFG.MAX_STACK) type = 'vigor';
     G.items.push({ type, x: CX[c], y: CY[c], z: CZ[c] });
     return;
   }
@@ -460,7 +462,7 @@ function updateProjectiles(dt) {
       const c = Math.cos(p.s), s = Math.sin(p.s);
       p.x = p.ox * c + p.tx * s; p.y = p.oy * c + p.ty * s; p.z = p.oz * c + p.tz * s;
       for (const sl of G.slimes) if (angCells(p.x, p.y, p.z, sl.x, sl.y, sl.z) < 0.75 * sl.size) {
-        sl.slow = CFG.SLIME_SLOW_T; fx('burst', sl.x, sl.y, sl.z); done = true; break;
+        if (!(sl.rage > 0)) sl.slow = CFG.SLIME_SLOW_T; fx(sl.rage > 0 ? 'puff' : 'burst', sl.x, sl.y, sl.z); done = true; break;
       }
       if (done) break;
       const cr = G.creature;
@@ -468,7 +470,7 @@ function updateProjectiles(dt) {
       const cell = cellOf(p.x, p.y, p.z);
       if (cell !== p.start) {
         const o = OBJ[cell];
-        if (o === FENCE) { if (G.up.power) destroyObj(cell); else fx('puff', p.x, p.y, p.z); done = true; }
+        if (o === FENCE) { if (G.up.power && ++FHP[cell] >= CFG.FENCE_HITS) { FHP[cell] = 0; destroyObj(cell); } else fx('puff', p.x, p.y, p.z); done = true; }
         else if (o === TREE || o === BUSH) {
           if (G.up.power) destroyObj(cell);
           else if (WEBT[cell] > 0) placeWeb(p.prev);
@@ -523,12 +525,17 @@ function clearLine(s) {
 function updateSlime(s, dt) {
   if (s.split > 0) return;
   if (s.slow > 0) s.slow -= dt;
+  // being held back builds up; past the limit the slime goes into a rage and nothing holds it
+  if (s.rage > 0) { s.rage -= dt; s.slow = 0; }
+  else if (s.slow > 0 || s.corrode >= 0) { s.held = (s.held || 0) + dt; if (s.held >= CFG.HOLD_MAX) { s.held = 0; s.rage = CFG.RAGE_T; s.slow = 0; } }
+  else s.held = Math.max(0, (s.held || 0) - dt * 0.5);
   const sp = (s.slow > 0 ? CFG.SLIME_SLOW : CFG.SLIME_SPEED) * CFG.WALK * CELL_ANG * dt;
   const c = s.cell, pc = G.pcell;
   const tx = G.px, ty = G.py, tz = G.pz;
   if (angCells(s.x, s.y, s.z, tx, ty, tz) < 0.5 * s.size) { s.corrode = -1; return; }   // stop overlapping once it touches the hero
   stepToward(s.x, s.y, s.z, tx, ty, tz, sp, false);
   const c2 = cellOf(TMP[0], TMP[1], TMP[2]);
+  if (c2 !== c && WEBT[c2] > 0 && s.rage > 0) { WEBT[c2] = 0; WTOUCH[c2] = 0; fx('puff', CX[c2], CY[c2], CZ[c2]); }
   if (c2 !== c && WEBT[c2] > 0) {
     if (!WTOUCH[c2]) { WTOUCH[c2] = 1; if (WEBT[c2] > CFG.CORRODE_T) WEBT[c2] = CFG.CORRODE_T; }
     s.corrode = c2; return;
@@ -1301,14 +1308,14 @@ function render(t) {
   const near = [];
   for (const s of G.slimes) if (vis(s)) {
     const sx = PJ.x, sy = PJ.y, sc = PJ.s, dir = Math.atan2(hy - sy, hx - sx), d = Math.hypot(sx - hx, sy - hy);
-    const f = () => { if (s.split > 0) drawSplit(sx, sy, t, 1 - s.split / CFG.SPLIT_T, sc); else drawSlime(sx, sy, s.size * 1.5 * sc, t, s.seed, dir, s.slow > 0, s.corrode >= 0); };
+    const f = () => { if (s.split > 0) drawSplit(sx, sy, t, 1 - s.split / CFG.SPLIT_T, sc); else { if (s.rage > 0) { ctx.globalAlpha = 0.35 + 0.2 * Math.sin(t * 14); dot(sx, sy, 21 * s.size * sc, '#ff3b5c'); ctx.globalAlpha = 1; } drawSlime(sx, sy, s.size * 1.5 * sc, t, s.seed, dir, s.slow > 0, s.corrode >= 0); } };
     if (d < 40 * CAM.zoom) near.push(f); else list.push({ k: key(3e6), f });
   }
   list.sort((a, b) => a.k - b.k);
   for (const e of list) {
     if (e.f) { e.f(); continue; }
     const c = e.c, o = OBJ[c];
-    if (o === FENCE) drawFence(c);
+    if (o === FENCE) { drawFence(c); if (FHP[c]) { cellPt(c, 0.5, 0.5, 0.9); const w = 0.7 * PJ.c, k = 1 - FHP[c] / CFG.FENCE_HITS; ctx.fillStyle = 'rgba(16,18,54,0.75)'; rr(PJ.x - w / 2, PJ.y - 1.6, w, 3.2, 1.6); ctx.fill(); ctx.fillStyle = '#ffd166'; rr(PJ.x - w / 2, PJ.y - 1.6, Math.max(3.2, w * k), 3.2, 1.6); ctx.fill(); } }
     else { if (o === TREE) drawTree(c, fine); else drawBush(c, fine); if (WEBT[c] > 0) wrapWeb(c, WEBT[c] < 2 ? 0.4 + 0.6 * Math.abs(Math.sin(t * 5)) : 1, z); }
   }
   drawShade(); if (shx || shy) ctx.translate(shx, shy);
@@ -1445,7 +1452,7 @@ function updateHud() {
   HUD.pcount.textContent = G.got + '/5';
   const u = G.up, a = [];
   if (u.speed) a.push('Speed ×' + u.speed); if (u.rate) a.push('Fire rate ×' + u.rate); if (u.life) a.push('Web time ×' + u.life); if (u.power) a.push('Power silk');
-  if (G.purify > 0) a.push('Wide purify ' + Math.ceil(G.purify) + ' s'); if (G.frenzy > 0) a.push('Silk frenzy ' + Math.ceil(G.frenzy) + ' s'); if (G.vigor > 0) a.push('Endless stamina ' + Math.ceil(G.vigor) + ' s');
+  if (G.frenzy > 0) a.push('Silk frenzy ' + Math.ceil(G.frenzy) + ' s'); if (G.vigor > 0) a.push('Endless stamina ' + Math.ceil(G.vigor) + ' s');
   const ups = a.join('|'); if (ups !== shownUps) { shownUps = ups; HUD.ups.innerHTML = a.map((s) => '<span class="glass">' + s + '</span>').join(''); }
   const pol = Math.round(G.blackCount / NC * 100);
   HUD.pollt.textContent = 'Pollution ' + pol + '%'; HUD.pollf.style.width = pol + '%';
