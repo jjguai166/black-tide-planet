@@ -43,7 +43,7 @@ scene(8, 'With all five parts the wreck appears. Stand by it for 45 seconds whil
 scene(9, 'Ring the wreck with webs and hold on. Leaving the ring pauses the repair; it never resets.', "G.repair=30;", "God(); noKeys(); keys.space = G.overheat<=0; aim(Math.cos(T*1.3), Math.sin(T*1.3));")
 scene(11, 'Repaired. The ship stands up, fires, and leaves the planet.', "noKeys(); put({}, 0); const w=G.wreck; G.R && 0; G.repair=CFG.REPAIR_T-0.3;", "God(); noKeys(); if (G.state==='play' && !G.repairing) steer(G.wreckCell);")
 scene(6, 'You escaped.', "", "noKeys();")
-scene(6, 'Fail, and the tide takes you. <kbd>R</kbd> plays again.', "restart(); T+=0; slimeAway(); clearAround(5); const s=G.slimes[0]; put(s, at(2,0)); G.hp=40;", "noKeys();")
+scene(6, 'Fail, and the tide takes you. <kbd>R</kbd> plays again.', "window.mortal=true; restart(); T+=0; slimeAway(); clearAround(5); const s=G.slimes[0]; put(s, at(2,0)); G.hp=40;", "noKeys();")
 scene(7, '<b>Black Tide Planet</b> · one HTML file, written with Claude Fable 5.2 · jjguai166.github.io/black-tide-planet', "newGame(20261209);", "")
 total = sum(s[0] for s in S)
 async def main():
@@ -62,12 +62,13 @@ async def main():
             ff = subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','image2pipe','-framerate','30','-c:v','mjpeg','-i','-','-f','lavfi','-i','anullsrc=channel_layout=stereo:sample_rate=48000','-shortest','-c:v','libx264','-preset','veryfast','-crf','17','-maxrate','18M','-bufsize','36M','-pix_fmt','yuv420p','-r','30','-c:a','aac','-b:a','320k','-ar','48000','-movflags','+faststart','out.tmp.mp4'], stdin=subprocess.PIPE)
         for si, (sec, cap, setup, frame) in enumerate(S):
             await pg.evaluate("(a) => { cap(a[0]); (new Function(a[1]))(); }", [cap, setup])
-            fn = "(code) => { (new Function(code))(); step(1); return G.state + ' hp' + (G.hp|0); }"
+            fn = "(code) => { if (!window.mortal && G.state === 'play') G.hp = Math.max(G.hp, 45); (new Function(code))(); step(1); return G.state + ' hp' + (G.hp|0); }"
             for i in range(sec * 30):
                 st = await pg.evaluate(fn, frame)
                 if PREVIEW:
                     if i == sec * 30 * 2 // 3: await pg.screenshot(path=f'frames/p{si:02d}.jpg', type='jpeg', quality=70); print(si, st, cap[:50])
                 else:
+                    if i == sec * 30 - 1: print(si, st, flush=True)
                     ff.stdin.write(await pg.screenshot(type='jpeg', quality=92)); n += 1
         if not PREVIEW: ff.stdin.close(); ff.wait(); os.rename('out.tmp.mp4', 'Black Tide Planet - documentation.mp4')
         print('total s', total, 'frames', n, errs[:3])
